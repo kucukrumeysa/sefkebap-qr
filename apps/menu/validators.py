@@ -3,6 +3,12 @@ from django.core.exceptions import ValidationError
 from PIL import Image
 
 def validate_product_image(image):
+    # Daha önce yüklenmiş (kayıtlı) görseller tekrar doğrulanmaz.
+    # Aksi halde ürün her kaydedildiğinde (örn. sadece fiyat değişince)
+    # görsel Cloudinary'den indirilir; görsel bulunamazsa size None döner ve hata oluşur.
+    if getattr(image, '_committed', False):
+        return
+
     # 1. Dosya Boyutu Kontrolü (Maksimum 5MB)
     max_size = 5 * 1024 * 1024  # 5 Megabayt
     if image.size > max_size:
